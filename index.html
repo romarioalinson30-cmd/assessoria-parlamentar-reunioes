@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Assessoria Parlamentar — Reuniões</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root{
+        --navy:#13294b;
+        --navy-dark:#0d1d36;
+        --cream:#f6f2e9;
+        --gold:#f0b429;
+        --gold-soft:#fdf3d7;
+        --ink:#1c2733;
+        --muted:#5d6a76;
+        --line:#ddd5c3;
+        --field:#fffdf8;
+        --white:#ffffff;
+        --green:#1faa55;
+        --green-dark:#128c43;
+        --radius:18px;
+        --shadow:0 10px 30px rgba(19,41,75,.10);
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{
+        margin:0;
+        background:var(--cream);
+        color:var(--ink);
+        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+        line-height:1.5;
+      }
+      .wrap{max-width:660px;margin:0 auto;padding:0 16px 40px}
+
+      /* ---------- Header ---------- */
+      header{
+        background:linear-gradient(180deg,var(--navy) 0%,var(--navy-dark) 100%);
+        color:#fff;
+        text-align:center;
+        padding:30px 20px 26px;
+        border-radius:0 0 26px 26px;
+        box-shadow:var(--shadow);
+      }
+      .facade{width:92px;height:auto;margin:0 auto 10px;display:block}
+      header h1{
+        font-family:Georgia,"Times New Roman",serif;
+        font-size:2rem;line-height:1.15;margin:0 0 6px;font-weight:700;letter-spacing:.2px;
+      }
+      header p{margin:0;font-size:1rem;color:#dbe4f0}
+      .gold-rule{width:64px;height:4px;background:var(--gold);border-radius:99px;margin:14px auto 0}
+
+      /* ---------- Intro ---------- */
+      .intro{padding:22px 4px 4px;text-align:center}
+      .intro h2{
+        font-family:Georgia,"Times New Roman",serif;
+        font-size:1.55rem;margin:0 0 6px;color:var(--navy);
+      }
+      .intro p{margin:0 auto;max-width:52ch;color:var(--muted);font-size:.98rem}
+
+      /* ---------- Form card ---------- */
+      .card{
+        background:var(--white);
+        border:2px solid var(--gold);
+        border-radius:var(--radius);
+        box-shadow:var(--shadow);
+        padding:22px 18px 20px;
+        margin-top:18px;
+      }
+      fieldset{border:0;margin:0;padding:0}
+      fieldset + fieldset{margin-top:26px}
+      legend{
+        font-family:Georgia,"Times New Roman",serif;
+        font-size:1.2rem;font-weight:700;color:var(--navy);
+        padding:0;margin-bottom:4px;
+        display:flex;align-items:center;gap:10px;width:100%;
+      }
+      legend .step{
+        flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+        background:var(--navy);color:#fff;font-family:inherit;
+        display:inline-flex;align-items:center;justify-content:center;
+        font-size:.95rem;font-weight:700;
+      }
+      .legend-sub{color:var(--muted);font-size:.9rem;margin:2px 0 14px 40px}
+      .grid{display:grid;grid-template-columns:1fr;gap:14px}
+      @media(min-width:560px){
+        .grid.two{grid-template-columns:1fr 1fr}
+      }
+      label.field{display:block}
+      label.field span{
+        display:block;font-weight:600;font-size:.92rem;margin-bottom:6px;color:var(--ink);
+      }
+      label.field span .req{color:#c0392b;display:inline}
+      label.field span .opt{color:var(--muted);font-weight:400;font-size:.85rem;display:inline}
+      input[type="text"],input[type="tel"],input[type="url"],input[type="date"],input[type="time"],select,textarea{
+        width:100%;
+        border:1.5px solid var(--line);
+        background:var(--field);
+        border-radius:12px;
+        padding:11px 13px;
+        font:inherit;font-size:1rem;color:var(--ink);
+        appearance:none;-webkit-appearance:none;
+      }
+      select{
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2313294b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;
+      }
+      textarea{resize:vertical;min-height:84px}
+      input:focus,select:focus,textarea:focus{
+        outline:none;border-color:var(--gold);
+        box-shadow:0 0 0 3px rgba(240,180,41,.35);background:#fff;
+      }
+      .hint{font-size:.82rem;color:var(--muted);margin-top:5px}
+
+      /* Authorization checkbox */
+      .auth{
+        display:flex;gap:12px;align-items:flex-start;
+        background:var(--gold-soft);
+        border:1.5px solid #ecd28a;
+        border-radius:12px;
+        padding:14px;margin-top:16px;cursor:pointer;
+      }
+      .auth input[type="checkbox"]{
+        width:26px;height:26px;flex:0 0 auto;margin:2px 0 0;
+        accent-color:var(--navy);cursor:pointer;
+      }
+      .auth span{font-size:.95rem;line-height:1.45}
+      .auth span strong{display:block;margin-bottom:2px}
+
+      .error{
+        display:none;background:#fdecea;border:1.5px solid #e5a09a;color:#8c2b21;
+        border-radius:12px;padding:12px 14px;font-size:.93rem;margin-top:16px;
+      }
+      .error.show{display:block}
+
+      .submit-btn{
+        width:100%;margin-top:20px;border:0;cursor:pointer;
+        background:var(--green);color:#fff;
+        font:inherit;font-weight:700;font-size:1.08rem;
+        border-radius:14px;padding:15px 16px;min-height:56px;
+        display:flex;align-items:center;justify-content:center;gap:10px;
+        box-shadow:0 8px 20px rgba(31,170,85,.28);
+      }
+      .submit-btn:active{background:var(--green-dark)}
+      .submit-note{text-align:center;color:var(--muted);font-size:.86rem;margin:12px 6px 0}
+
+      /* ---------- Confirmation ---------- */
+      .confirm{display:none;text-align:center;padding:8px 2px 2px}
+      .confirm.show{display:block}
+      .confirm .check{
+        width:70px;height:70px;border-radius:50%;margin:6px auto 14px;
+        background:var(--green);display:flex;align-items:center;justify-content:center;
+      }
+      .confirm h3{
+        font-family:Georgia,"Times New Roman",serif;
+        font-size:1.45rem;color:var(--navy);margin:0 0 8px;
+      }
+      .confirm p{color:var(--muted);margin:0 auto 10px;max-width:48ch}
+      .summary{
+        text-align:left;background:var(--field);border:1.5px solid var(--line);
+        border-radius:12px;padding:14px 16px;margin:16px 0;font-size:.95rem;
+      }
+      .summary div{display:flex;gap:8px;padding:3px 0}
+      .summary div b{flex:0 0 108px;color:var(--navy)}
+      .summary div span{word-break:break-word}
+      .btn{
+        display:flex;align-items:center;justify-content:center;gap:10px;
+        width:100%;border:0;cursor:pointer;text-decoration:none;
+        font:inherit;font-weight:700;font-size:1.02rem;border-radius:14px;
+        padding:14px 16px;min-height:54px;margin-top:10px;
+      }
+      .btn-wa{background:var(--green);color:#fff}
+      .btn-wa:active{background:var(--green-dark)}
+      .btn-ghost{background:#e9eef4;color:var(--navy)}
+
+      /* ---------- Save to home screen ---------- */
+      .save-card{
+        background:var(--white);border:1.5px solid var(--line);
+        border-radius:var(--radius);box-shadow:var(--shadow);
+        padding:22px 18px;margin-top:20px;
+      }
+      .save-card h3{
+        font-family:Georgia,"Times New Roman",serif;
+        font-size:1.3rem;color:var(--navy);margin:0 0 6px;
+      }
+      .save-card > p{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+      .platforms{display:grid;grid-template-columns:1fr;gap:14px}
+      @media(min-width:560px){.platforms{grid-template-columns:1fr 1fr}}
+      .platform{
+        background:var(--field);border:1.5px solid var(--line);
+        border-radius:14px;padding:16px;
+      }
+      .platform h4{margin:0 0 10px;font-size:1rem;color:var(--navy);display:flex;align-items:center;gap:8px}
+      .platform ol{margin:0;padding-left:20px;font-size:.93rem;color:var(--ink)}
+      .platform ol li{margin-bottom:6px}
+      .platform ol li:last-child{margin-bottom:0}
+
+      footer{
+        text-align:center;color:var(--muted);font-size:.85rem;
+        margin-top:26px;padding:0 10px;
+      }
+      footer .brand{
+        font-family:Georgia,"Times New Roman",serif;font-weight:700;
+        color:var(--navy);font-size:.95rem;display:block;margin-bottom:2px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <!-- Fachada do parlamento -->
+      <svg class="facade" viewBox="0 0 120 84" role="img" aria-label="Fachada de parlamento com colunas">
+        <polygon points="60,4 112,30 8,30" fill="#f0b429"/>
+        <circle cx="60" cy="19" r="5" fill="#13294b"/>
+        <rect x="10" y="34" width="100" height="6" rx="2" fill="#f6f2e9"/>
+        <rect x="16" y="44" width="9" height="26" fill="#f6f2e9"/>
+        <rect x="36" y="44" width="9" height="26" fill="#f6f2e9"/>
+        <rect x="56" y="44" width="9" height="26" fill="#f6f2e9"/>
+        <rect x="76" y="44" width="9" height="26" fill="#f6f2e9"/>
+        <rect x="96" y="44" width="9" height="26" fill="#f6f2e9"/>
+        <rect x="10" y="73" width="100" height="6" rx="2" fill="#f0b429"/>
+      </svg>
+      <h1>Assessoria Parlamentar</h1>
+      <p>Contatos, reuniões, demandas e mensagens</p>
+      <div class="gold-rule" aria-hidden="true"></div>
+    </header>
+
+    <div class="wrap">
+      <div class="intro">
+        <h2>Marcar uma reunião</h2>
+        <p>Preencha seus dados e os dados da reunião. Ao enviar, o pedido vai direto para o WhatsApp da equipe, que confirma tudo com você.</p>
+      </div>
+
+      <section class="card" aria-label="Formulário para marcar uma reunião">
+        <form id="form-reuniao" novalidate>
+          <!-- Seus dados -->
+          <fieldset>
+            <legend><span class="step" aria-hidden="true">1</span> Seus dados</legend>
+            <p class="legend-sub">Para a equipe saber quem está pedindo e entrar em contato.</p>
+            <div class="grid">
+              <label class="field">
+                <span>Nome completo <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" id="nome" name="nome" autocomplete="name" placeholder="Seu nome completo" required />
+              </label>
+              <div class="grid two">
+                <label class="field">
+                  <span>Seu WhatsApp <span class="req" aria-hidden="true">*</span></span>
+                  <input type="tel" id="telefone" name="telefone" autocomplete="tel" inputmode="tel" placeholder="(84) 90000-0000" required />
+                </label>
+                <label class="field">
+                  <span>Instagram <span class="opt">(opcional)</span></span>
+                  <input type="text" id="instagram" name="instagram" autocomplete="off" autocapitalize="none" placeholder="@seuinstagram" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Seu bairro / comunidade</span>
+                <input type="text" id="bairro" name="bairro" autocomplete="address-level3" placeholder="Ex.: Centro, Pitangui, Genipabu..." />
+              </label>
+            </div>
+
+            <label class="auth" for="autoriza">
+              <input type="checkbox" id="autoriza" name="autoriza" />
+              <span>
+                <strong>Autorizo receber mensagens</strong>
+                Autorizo receber mensagens da Assessoria Parlamentar — bom dia, boa tarde, boa noite e avisos de reunião.
+              </span>
+            </label>
+          </fieldset>
+
+          <!-- A reunião -->
+          <fieldset>
+            <legend><span class="step" aria-hidden="true">2</span> A reunião</legend>
+            <p class="legend-sub">Conte o assunto e onde a reunião vai acontecer.</p>
+            <div class="grid">
+              <label class="field">
+                <span>Assunto <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" id="assunto" name="assunto" placeholder="Ex.: Reunião com liderança" required />
+              </label>
+              <label class="field">
+                <span>Tipo de evento</span>
+                <select id="tipo" name="tipo">
+                  <option value="Reunião com lideranças" selected>Reunião com lideranças</option>
+                  <option value="Evento da igreja">Evento da igreja</option>
+                  <option value="Futebol">Futebol</option>
+                  <option value="Esporte">Esporte</option>
+                  <option value="Vaquejada">Vaquejada</option>
+                  <option value="Encontro de família">Encontro de família</option>
+                  <option value="Natal">Natal</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </label>
+              <div class="grid two">
+                <label class="field">
+                  <span>Data <span class="req" aria-hidden="true">*</span></span>
+                  <input type="date" id="data" name="data" required />
+                </label>
+                <label class="field">
+                  <span>Horário <span class="req" aria-hidden="true">*</span></span>
+                  <input type="time" id="horario" name="horario" required />
+                </label>
+              </div>
+              <label class="field">
+                <span>Comunidade <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" id="comunidade" name="comunidade" placeholder="Bairro ou comunidade da reunião" required />
+              </label>
+              <div class="grid two">
+                <label class="field">
+                  <span>Rua <span class="req" aria-hidden="true">*</span></span>
+                  <input type="text" id="rua" name="rua" autocomplete="street-address" placeholder="Nome da rua" required />
+                </label>
+                <label class="field">
+                  <span>Número da casa <span class="req" aria-hidden="true">*</span></span>
+                  <input type="text" id="numero" name="numero" inputmode="text" placeholder="Ex.: 123" required />
+                </label>
+              </div>
+              <label class="field">
+                <span>Local <span class="opt">(opcional — igreja, recepção, ginásio...)</span></span>
+                <input type="text" id="local" name="local" placeholder="Ex.: Igreja, salão de recepção, ginásio" />
+              </label>
+              <label class="field">
+                <span>Link do Google Maps <span class="opt">(opcional)</span></span>
+                <input type="url" id="maps" name="maps" inputmode="url" placeholder="Cole aqui o link da localização" />
+                <span class="hint">Se tiver, cole o link da localização para a equipe chegar sem erro.</span>
+              </label>
+              <label class="field">
+                <span>Observações <span class="opt">(opcional)</span></span>
+                <textarea id="observacoes" name="observacoes" placeholder="Algum detalhe importante sobre a reunião?"></textarea>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="error" id="form-error" role="alert"></div>
+
+          <button type="submit" class="submit-btn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.58 1.81-1.18.35-.6.35-1.11.25-1.22-.1-.1-.23-.16-.48-.28z"/></svg>
+            Enviar pedido pelo WhatsApp
+          </button>
+          <p class="submit-note">Ao enviar, o WhatsApp abre com o pedido já escrito — é só tocar em enviar por lá também. Nada fica salvo nesta página.</p>
+        </form>
+
+        <!-- Confirmação -->
+        <div class="confirm" id="confirmacao" aria-live="polite">
+          <div class="check" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h3>Pedido pronto!</h3>
+          <p>O WhatsApp da equipe foi aberto com a sua solicitação de reunião. Se ele não abriu, toque no botão abaixo.</p>
+          <p><strong>A equipe vai confirmar a reunião e entrar em contato com você.</strong> Os dados da reunião ainda precisam ser confirmados pela equipe antes de valerem como marcados.</p>
+          <div class="summary" id="resumo"></div>
+          <a class="btn btn-wa" id="btn-wa-novamente" href="#" target="_blank" rel="noopener">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.58 1.81-1.18.35-.6.35-1.11.25-1.22-.1-.1-.23-.16-.48-.28z"/></svg>
+            Abrir o WhatsApp da equipe
+          </a>
+          <button type="button" class="btn btn-ghost" id="btn-outra">Marcar outra reunião</button>
+        </div>
+      </section>
+
+      <!-- Guardar na tela inicial -->
+      <section class="save-card" aria-label="Guarde este link na tela inicial">
+        <h3>Guarde este link na tela inicial</h3>
+        <p>Assim você marca uma reunião quando precisar, com um toque, sem procurar o link de novo.</p>
+        <div class="platforms">
+          <div class="platform">
+            <h4>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#13294b" aria-hidden="true"><path d="M17.05 12.54c-.03-2.9 2.37-4.28 2.48-4.35-1.35-1.98-3.46-2.25-4.21-2.28-1.79-.18-3.5 1.06-4.4 1.06-.91 0-2.31-1.03-3.8-1-1.95.03-3.75 1.14-4.76 2.88-2.03 3.52-.52 8.74 1.46 11.6.97 1.4 2.12 2.97 3.63 2.91 1.46-.06 2.01-.94 3.77-.94s2.26.94 3.8.91c1.57-.02 2.57-1.42 3.53-2.83 1.11-1.62 1.57-3.19 1.6-3.27-.04-.02-3.07-1.18-3.1-4.69zM14.16 4.06c.8-.97 1.34-2.32 1.19-3.66-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.63z"/></svg>
+              No iPhone (Safari)
+            </h4>
+            <ol>
+              <li>Abra esta página no <strong>Safari</strong>.</li>
+              <li>Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima).</li>
+              <li>Toque em <strong>Adicionar à Tela de Início</strong>.</li>
+              <li>Toque em <strong>Adicionar</strong> — pronto, o ícone fica na sua tela.</li>
+            </ol>
+          </div>
+          <div class="platform">
+            <h4>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#13294b" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.5 11.5 0 0 0-8.94 0L5.65 5.67c-.18-.29-.55-.38-.84-.22-.29.16-.41.54-.26.85L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+              No Android (Chrome)
+            </h4>
+            <ol>
+              <li>Abra esta página no <strong>Chrome</strong>.</li>
+              <li>Toque no <strong>menu</strong> (os três pontinhos no canto).</li>
+              <li>Toque em <strong>Adicionar à tela inicial</strong>.</li>
+              <li>Confirme em <strong>Adicionar</strong> — pronto, o ícone fica na sua tela.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span class="brand">Assessoria Parlamentar</span>
+        Página pública para solicitar uma reunião. A confirmação é feita pela equipe pelo seu WhatsApp.
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var EQUIPE_WHATSAPP = "5584994539554";
+
+        var form = document.getElementById("form-reuniao");
+        var erro = document.getElementById("form-error");
+        var confirmacao = document.getElementById("confirmacao");
+        var resumo = document.getElementById("resumo");
+        var btnWa = document.getElementById("btn-wa-novamente");
+        var btnOutra = document.getElementById("btn-outra");
+
+        var tel = document.getElementById("telefone");
+        var insta = document.getElementById("instagram");
+        var dataInput = document.getElementById("data");
+
+        // Data mínima: hoje
+        var hoje = new Date();
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        dataInput.min = hoje.getFullYear() + "-" + pad(hoje.getMonth() + 1) + "-" + pad(hoje.getDate());
+
+        // Máscara do WhatsApp: (84) 99999-9999
+        tel.addEventListener("input", function () {
+          var d = tel.value.replace(/\D/g, "").slice(0, 11);
+          var out = "";
+          if (d.length > 0) out = "(" + d.slice(0, 2);
+          if (d.length >= 2) out += ") ";
+          if (d.length > 2 && d.length <= 6) out += d.slice(2);
+          if (d.length > 6 && d.length <= 10) out += d.slice(2, 6) + "-" + d.slice(6);
+          if (d.length > 10) out += d.slice(2, 7) + "-" + d.slice(7);
+          tel.value = out;
+        });
+
+        // Instagram: garante um único @ no começo
+        function normalizaInsta() {
+          var v = insta.value.trim().replace(/\s+/g, "");
+          if (!v) { insta.value = ""; return ""; }
+          v = v.replace(/^@+/, "");
+          insta.value = "@" + v;
+          return insta.value;
+        }
+        insta.addEventListener("blur", normalizaInsta);
+        insta.addEventListener("input", function () {
+          var v = insta.value.replace(/\s+/g, "");
+          if (v && v.charAt(0) !== "@") v = "@" + v.replace(/^@+/, "");
+          insta.value = v;
+        });
+
+        function val(id) { return document.getElementById(id).value.trim(); }
+
+        function mostraErro(msg) {
+          erro.textContent = msg;
+          erro.classList.add("show");
+          erro.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function escondeErro() { erro.classList.remove("show"); erro.textContent = ""; }
+
+        function dataBR(iso) {
+          if (!iso) return "";
+          var p = iso.split("-");
+          if (p.length !== 3) return iso;
+          return p[2] + "/" + p[1] + "/" + p[0];
+        }
+
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          escondeErro();
+
+          var nome = val("nome");
+          var foneDigitos = tel.value.replace(/\D/g, "");
+          var instagram = normalizaInsta();
+          var bairro = val("bairro");
+          var autoriza = document.getElementById("autoriza").checked;
+
+          var assunto = val("assunto");
+          var tipo = val("tipo");
+          var data = dataInput.value;
+          var horario = val("horario");
+          var comunidade = val("comunidade");
+          var rua = val("rua");
+          var numero = val("numero");
+          var local = val("local");
+          var maps = val("maps");
+          var obs = val("observacoes");
+
+          if (!nome) return mostraErro("Preencha o seu nome completo.");
+          if (foneDigitos.length < 10) return mostraErro("Preencha o seu WhatsApp com DDD — ex.: (84) 99999-9999.");
+          if (!assunto) return mostraErro("Preencha o assunto da reunião.");
+          if (!data) return mostraErro("Escolha a data da reunião.");
+          if (!horario) return mostraErro("Escolha o horário da reunião.");
+          if (!comunidade) return mostraErro("Preencha a comunidade onde a reunião vai acontecer.");
+          if (!rua) return mostraErro("Preencha a rua da reunião.");
+          if (!numero) return mostraErro("Preencha o número da casa.");
+
+          var linhas = [];
+          linhas.push("*Solicitação de reunião*");
+          linhas.push("");
+          linhas.push("*Meus dados*");
+          linhas.push("Nome: " + nome);
+          linhas.push("WhatsApp: " + tel.value);
+          if (instagram) linhas.push("Instagram: " + instagram);
+          if (bairro) linhas.push("Meu bairro/comunidade: " + bairro);
+          linhas.push("Autorizo receber mensagens: " + (autoriza ? "Sim" : "Não"));
+          linhas.push("");
+          linhas.push("*A reunião*");
+          linhas.push("Assunto: " + assunto);
+          if (tipo) linhas.push("Tipo de evento: " + tipo);
+          linhas.push("Data: " + dataBR(data));
+          linhas.push("Horário: " + horario);
+          linhas.push("Comunidade: " + comunidade);
+          linhas.push("Rua: " + rua + ", nº " + numero);
+          if (local) linhas.push("Local: " + local);
+          if (maps) linhas.push("Google Maps: " + maps);
+          if (obs) linhas.push("Observações: " + obs);
+
+          var url = "https://wa.me/" + EQUIPE_WHATSAPP + "?text=" + encodeURIComponent(linhas.join("\n"));
+
+          // Resumo na tela de confirmação
+          var itens = [
+            ["Nome", nome],
+            ["Assunto", assunto],
+            ["Data", dataBR(data)],
+            ["Horário", horario],
+            ["Onde", comunidade + " — " + rua + ", nº " + numero]
+          ];
+          resumo.innerHTML = "";
+          itens.forEach(function (it) {
+            var div = document.createElement("div");
+            var b = document.createElement("b"); b.textContent = it[0];
+            var s = document.createElement("span"); s.textContent = it[1];
+            div.appendChild(b); div.appendChild(s);
+            resumo.appendChild(div);
+          });
+
+          btnWa.href = url;
+          window.open(url, "_blank");
+
+          form.style.display = "none";
+          confirmacao.classList.add("show");
+          confirmacao.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        btnOutra.addEventListener("click", function () {
+          // Volta para o formulário limpo. Não usa form.reset() nem depende
+          // da aba do WhatsApp aberta no envio: primeiro troca a tela
+          // (esconde a confirmação e mostra o formulário), depois limpa
+          // os campos um a um e rola para o topo de forma instantânea.
+          confirmacao.classList.remove("show");
+          form.style.display = "";
+          escondeErro();
+
+          var campos = form.querySelectorAll("input, select, textarea");
+          for (var i = 0; i < campos.length; i++) {
+            var c = campos[i];
+            if (c.type === "checkbox" || c.type === "radio") {
+              c.checked = false;
+            } else if (c.tagName === "SELECT") {
+              c.selectedIndex = 0;
+            } else {
+              c.value = "";
+            }
+          }
+
+          var raiz = document.documentElement;
+          var comportamento = raiz.style.scrollBehavior;
+          raiz.style.scrollBehavior = "auto";
+          window.scrollTo(0, 0);
+          raiz.scrollTop = 0;
+          raiz.style.scrollBehavior = comportamento;
+        });
+      })();
+    </script>
+  </body>
+</html>
