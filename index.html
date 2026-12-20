@@ -116,6 +116,31 @@
       }
       .hint{font-size:.82rem;color:var(--muted);margin-top:5px}
 
+      /* Localização exata */
+      .loc-box{border:1.5px dashed #c9b98a;background:#fffdf4;border-radius:14px;padding:14px}
+      .loc-box > span{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px;color:var(--ink)}
+      .loc-box > span .opt{color:var(--muted);font-weight:400;font-size:.85rem;display:inline}
+      .loc-btn{
+        width:100%;border:0;cursor:pointer;background:var(--navy);color:#fff;
+        font:inherit;font-weight:700;font-size:1rem;border-radius:12px;
+        padding:13px 14px;min-height:52px;margin:8px 0;
+        display:flex;align-items:center;justify-content:center;gap:8px;
+      }
+      .loc-btn:disabled{opacity:.65;cursor:wait}
+      .loc-fixar{display:block;text-align:center;font-weight:600;color:var(--navy);padding:6px 0 10px}
+      .loc-status{font-size:.88rem;margin-top:8px}
+      .loc-status.ok{color:#146c36;font-weight:600}
+      .loc-status.erro{color:#8c2b21}
+      .loc-acoes{display:flex;gap:10px;margin-top:10px}
+      .loc-acoes[hidden]{display:none}
+      .loc-acoes a,.loc-acoes button{
+        flex:1;text-align:center;font:inherit;font-weight:700;font-size:.92rem;
+        border-radius:10px;padding:11px 8px;min-height:48px;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;text-decoration:none;
+      }
+      .loc-testar{background:#e9eef4;color:var(--navy)}
+      .loc-remover{background:#fdecea;color:#8c2b21;border:0}
+
       /* Authorization checkbox */
       .auth{
         display:flex;gap:12px;align-items:flex-start;
@@ -320,11 +345,21 @@
                 <span>Local <span class="opt">(opcional — igreja, recepção, ginásio...)</span></span>
                 <input type="text" id="local" name="local" placeholder="Ex.: Igreja, salão de recepção, ginásio" />
               </label>
-              <label class="field">
-                <span>Link do Google Maps <span class="opt">(opcional)</span></span>
-                <input type="url" id="maps" name="maps" inputmode="url" placeholder="Cole aqui o link da localização" />
-                <span class="hint">Se tiver, cole o link da localização para a equipe chegar sem erro.</span>
-              </label>
+              <div class="field loc-box">
+                <span>Localização exata no Google Maps <span class="opt">(opcional)</span></span>
+                <span class="hint">Se você estiver no local da reunião, toque no botão abaixo: o celular pede permissão e guarda o ponto exato para a equipe chegar sem erro.</span>
+                <button type="button" class="loc-btn" id="btn-localizacao">📍 Usar minha localização exata</button>
+                <a class="loc-fixar" href="https://www.google.com/maps" target="_blank" rel="noopener">Abrir o Google Maps e fixar o ponto</a>
+                <label class="field">
+                  <span>Ou cole o link / as coordenadas <span class="opt">(opcional)</span></span>
+                  <input type="text" id="maps" name="maps" inputmode="url" placeholder="Cole o link do Google Maps ou as coordenadas" />
+                </label>
+                <div class="loc-status" id="loc-status" aria-live="polite"></div>
+                <div class="loc-acoes" id="loc-acoes" hidden>
+                  <a class="loc-testar" id="loc-testar" href="#" target="_blank" rel="noopener">Testar localização exata</a>
+                  <button type="button" class="loc-remover" id="loc-remover">Remover ponto exato</button>
+                </div>
+              </div>
               <label class="field">
                 <span>Observações <span class="opt">(opcional)</span></span>
                 <textarea id="observacoes" name="observacoes" placeholder="Algum detalhe importante sobre a reunião?"></textarea>
@@ -445,6 +480,92 @@
 
         function val(id) { return document.getElementById(id).value.trim(); }
 
+        // ---- Localização exata no Google Maps ----
+        var mapsInput = document.getElementById("maps");
+        var btnLoc = document.getElementById("btn-localizacao");
+        var locStatus = document.getElementById("loc-status");
+        var locAcoes = document.getElementById("loc-acoes");
+        var locTestar = document.getElementById("loc-testar");
+        var locRemover = document.getElementById("loc-remover");
+        var pontoExato = null; // { lat, lng, url }
+
+        function urlDoPonto(lat, lng) {
+          return "https://www.google.com/maps?q=" + lat + "," + lng;
+        }
+        function mostraStatusLoc(msg, classe) {
+          locStatus.textContent = msg;
+          locStatus.className = "loc-status" + (classe ? " " + classe : "");
+        }
+        function guardaPonto(lat, lng, msg) {
+          pontoExato = { lat: lat, lng: lng, url: urlDoPonto(lat, lng) };
+          mapsInput.value = pontoExato.url;
+          locTestar.href = pontoExato.url;
+          locAcoes.hidden = false;
+          mostraStatusLoc(msg, "ok");
+        }
+        function limpaPonto() {
+          pontoExato = null;
+          mapsInput.value = "";
+          locAcoes.hidden = true;
+          mostraStatusLoc("", "");
+        }
+        function coordenadasDoTexto(texto) {
+          var m = texto.match(/(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+          if (!m) return null;
+          var lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+          if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+          return { lat: lat.toFixed(6), lng: lng.toFixed(6) };
+        }
+
+        btnLoc.addEventListener("click", function () {
+          if (!navigator.geolocation) {
+            mostraStatusLoc("Este celular/navegador não oferece localização. Sem problema: abra o Google Maps, fixe o ponto do local, copie o link e cole no campo acima.", "erro");
+            return;
+          }
+          btnLoc.disabled = true;
+          btnLoc.textContent = "📍 Buscando sua localização...";
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              btnLoc.disabled = false;
+              btnLoc.textContent = "📍 Usar minha localização exata";
+              guardaPonto(
+                pos.coords.latitude.toFixed(6),
+                pos.coords.longitude.toFixed(6),
+                "Localização exata guardada ✓ Toque em \u201cTestar localização exata\u201d para conferir o ponto antes de enviar."
+              );
+            },
+            function () {
+              btnLoc.disabled = false;
+              btnLoc.textContent = "📍 Usar minha localização exata";
+              mostraStatusLoc("Não foi possível pegar a localização (permissão negada ou GPS desligado). Sem problema: abra o Google Maps, fixe o ponto do local da reunião, copie o link e cole no campo acima — ou envie só com o endereço.", "erro");
+            },
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+          );
+        });
+
+        mapsInput.addEventListener("input", function () {
+          var texto = mapsInput.value.trim();
+          if (!texto) { pontoExato = null; locAcoes.hidden = true; mostraStatusLoc("", ""); return; }
+          var coords = coordenadasDoTexto(texto);
+          if (coords) {
+            pontoExato = { lat: coords.lat, lng: coords.lng, url: urlDoPonto(coords.lat, coords.lng) };
+            locTestar.href = pontoExato.url;
+            locAcoes.hidden = false;
+            mostraStatusLoc("Coordenadas reconhecidas ✓ Toque em \u201cTestar localização exata\u201d para conferir o ponto antes de enviar.", "ok");
+          } else if (/^https?:\/\//i.test(texto)) {
+            pontoExato = null;
+            locTestar.href = texto;
+            locAcoes.hidden = false;
+            mostraStatusLoc("Link reconhecido ✓ Toque em \u201cTestar localização exata\u201d para conferir o ponto antes de enviar.", "ok");
+          } else {
+            pontoExato = null;
+            locAcoes.hidden = true;
+            mostraStatusLoc("", "");
+          }
+        });
+
+        locRemover.addEventListener("click", limpaPonto);
+
         function mostraErro(msg) {
           erro.textContent = msg;
           erro.classList.add("show");
@@ -507,7 +628,8 @@
           linhas.push("Comunidade: " + comunidade);
           linhas.push("Rua: " + rua + ", nº " + numero);
           if (local) linhas.push("Local: " + local);
-          if (maps) linhas.push("Google Maps: " + maps);
+          if (pontoExato) linhas.push("Localização exata (Google Maps): " + pontoExato.url);
+          else if (maps) linhas.push("Google Maps: " + maps);
           if (obs) linhas.push("Observações: " + obs);
 
           var url = "https://wa.me/" + EQUIPE_WHATSAPP + "?text=" + encodeURIComponent(linhas.join("\n"));
@@ -520,6 +642,7 @@
             ["Horário", horario],
             ["Onde", comunidade + " — " + rua + ", nº " + numero]
           ];
+          if (pontoExato || maps) itens.push(["Localização", pontoExato ? "Ponto exato no Google Maps" : "Link do Google Maps"]);
           resumo.innerHTML = "";
           itens.forEach(function (it) {
             var div = document.createElement("div");
@@ -545,6 +668,7 @@
           confirmacao.classList.remove("show");
           form.style.display = "";
           escondeErro();
+          limpaPonto();
 
           var campos = form.querySelectorAll("input, select, textarea");
           for (var i = 0; i < campos.length; i++) {
